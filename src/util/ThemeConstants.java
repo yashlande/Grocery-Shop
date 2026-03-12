@@ -173,6 +173,23 @@ public class ThemeConstants {
         header.setPreferredSize(new Dimension(header.getWidth(), 38));
         header.setBorder(new LineBorder(new Color(50, 52, 70)));
         header.setReorderingAllowed(false);
+        
+        // Force the header colors (fixes Windows native L&F overriding the background)
+        header.setDefaultRenderer(new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable t, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
+                Component c = super.getTableCellRendererComponent(t, value, isSelected, hasFocus, row, column);
+                c.setBackground(TABLE_HEADER);
+                c.setForeground(accentColor);
+                c.setFont(FONT_TABLE_H);
+                ((JLabel) c).setOpaque(true); // <--- FORCE SOLID BACKGROUND
+                ((JLabel) c).setBorder(BorderFactory.createCompoundBorder(
+                        new LineBorder(TABLE_BORDER, 1),
+                        BorderFactory.createEmptyBorder(0, 8, 0, 8)
+                ));
+                return c;
+            }
+        });
 
         // Alternating row renderer
         table.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {

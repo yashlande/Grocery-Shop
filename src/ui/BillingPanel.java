@@ -18,12 +18,12 @@ import java.util.List;
  * This is where the shop owner sells products to customers:
  * 
  * Workflow:
- *   1. Enter customer name and phone
- *   2. Select a product from the dropdown
- *   3. Enter quantity to sell
- *   4. Click "Add to Cart" (repeatable)
- *   5. Click "Generate Invoice" to finalize
- *   6. Invoice is saved, stock is reduced, receipt is shown
+ * 1. Enter customer name and phone
+ * 2. Select a product from the dropdown
+ * 3. Enter quantity to sell
+ * 4. Click "Add to Cart" (repeatable)
+ * 5. Click "Generate Invoice" to finalize
+ * 6. Invoice is saved, stock is reduced, receipt is shown
  */
 public class BillingPanel extends JPanel {
 
@@ -67,7 +67,7 @@ public class BillingPanel extends JPanel {
     }
 
     // ================================================================
-    //                LEFT PANEL: Customer + Product Selection
+    // LEFT PANEL: Customer + Product Selection
     // ================================================================
 
     private JPanel createLeftPanel() {
@@ -80,7 +80,7 @@ public class BillingPanel extends JPanel {
         custCard.add(ThemeConstants.createSectionHeader("Customer Details", ThemeConstants.ACCENT_GREEN));
         custCard.add(Box.createVerticalStrut(12));
 
-        txtCustName  = ThemeConstants.createStyledTextField();
+        txtCustName = ThemeConstants.createStyledTextField();
         txtCustPhone = ThemeConstants.createStyledTextField();
 
         custCard.add(ThemeConstants.createFieldGroup("Customer Name *", txtCustName));
@@ -94,11 +94,43 @@ public class BillingPanel extends JPanel {
 
         // Product dropdown
         cmbProducts = new JComboBox<>();
+        cmbProducts.setUI(new javax.swing.plaf.basic.BasicComboBoxUI()); // Force custom drawing to respect dark theme
         cmbProducts.setFont(ThemeConstants.FONT_INPUT);
         cmbProducts.setBackground(ThemeConstants.BG_INPUT);
-        cmbProducts.setForeground(ThemeConstants.TEXT_PRIMARY);
+        cmbProducts.setForeground(Color.BLACK);  // The closed-state selected text color
         cmbProducts.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
         cmbProducts.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        // The closed-state display is an internal editor component (JTextField).
+        // We must style it directly, otherwise it inherits the system's white background.
+        Component editorComp = cmbProducts.getEditor().getEditorComponent();
+        if (editorComp instanceof JTextField) {
+            JTextField editorField = (JTextField) editorComp;
+            editorField.setBackground(ThemeConstants.BG_INPUT);
+            editorField.setForeground(Color.BLACK);
+            editorField.setFont(ThemeConstants.FONT_INPUT);
+            editorField.setOpaque(true);
+        }
+
+        // Custom renderer for the dropdown menu items
+        cmbProducts.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected,
+                    boolean cellHasFocus) {
+                JLabel label = (JLabel) super.getListCellRendererComponent(list, value, index, isSelected,
+                        cellHasFocus);
+                label.setOpaque(true); // Force background drawing!
+                if (isSelected) {
+                    label.setBackground(ThemeConstants.ACCENT_CYAN.darker());
+                    label.setForeground(Color.BLACK);
+                } else {
+                    label.setBackground(ThemeConstants.BG_INPUT);
+                    label.setForeground(ThemeConstants.TEXT_PRIMARY);
+                }
+                label.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10)); // Add some padding
+                return label;
+            }
+        });
 
         JPanel cmbGroup = new JPanel();
         cmbGroup.setLayout(new BoxLayout(cmbGroup, BoxLayout.Y_AXIS));
@@ -126,7 +158,7 @@ public class BillingPanel extends JPanel {
         btnPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
 
         JButton btnAddCart = ThemeConstants.createStyledButton("Add to Cart", ThemeConstants.ACCENT_CYAN);
-        JButton btnRemove  = ThemeConstants.createStyledButton("Remove Item", ThemeConstants.ACCENT_RED);
+        JButton btnRemove = ThemeConstants.createStyledButton("Remove Item", ThemeConstants.ACCENT_RED);
 
         btnAddCart.addActionListener(e -> addToCart());
         btnRemove.addActionListener(e -> removeFromCart());
@@ -143,7 +175,7 @@ public class BillingPanel extends JPanel {
     }
 
     // ================================================================
-    //             RIGHT PANEL: Cart Table + Invoice Button
+    // RIGHT PANEL: Cart Table + Invoice Button
     // ================================================================
 
     private JPanel createCartPanel() {
@@ -157,7 +189,7 @@ public class BillingPanel extends JPanel {
         panel.add(title, BorderLayout.NORTH);
 
         // Cart table
-        String[] columns = {"Product ID", "Product Name", "Price", "Qty", "Total"};
+        String[] columns = { "Product ID", "Product Name", "Price", "Qty", "Total" };
         cartModel = new DefaultTableModel(columns, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -182,7 +214,7 @@ public class BillingPanel extends JPanel {
         actionBtns.setBackground(ThemeConstants.BG_DARK);
 
         JButton btnClearCart = ThemeConstants.createStyledButton("Clear Cart", ThemeConstants.ACCENT_ORANGE);
-        JButton btnInvoice  = ThemeConstants.createStyledButton("Generate Invoice", ThemeConstants.ACCENT_GREEN);
+        JButton btnInvoice = ThemeConstants.createStyledButton("Generate Invoice", ThemeConstants.ACCENT_GREEN);
 
         btnClearCart.addActionListener(e -> clearCart());
         btnInvoice.addActionListener(e -> generateInvoice());
@@ -197,7 +229,7 @@ public class BillingPanel extends JPanel {
     }
 
     // ============================================================
-    //                    ACTION HANDLERS
+    // ACTION HANDLERS
     // ============================================================
 
     /**
@@ -257,8 +289,7 @@ public class BillingPanel extends JPanel {
                 product.getName(),
                 product.getCostPrice(),
                 product.getSellingPrice(),
-                qty
-        );
+                qty);
         cartItems.add(item);
         refreshCart();
         txtSellQty.setText("");
@@ -292,16 +323,16 @@ public class BillingPanel extends JPanel {
 
     /**
      * Generates the invoice:
-     *   1. Validates customer details
-     *   2. Creates the invoice
-     *   3. Reduces stock for each item
-     *   4. Saves the invoice
-     *   5. Shows the receipt
-     *   6. Clears the cart
+     * 1. Validates customer details
+     * 2. Creates the invoice
+     * 3. Reduces stock for each item
+     * 4. Saves the invoice
+     * 5. Shows the receipt
+     * 6. Clears the cart
      */
     private void generateInvoice() {
         // Validate customer
-        String custName  = txtCustName.getText().trim();
+        String custName = txtCustName.getText().trim();
         String custPhone = txtCustPhone.getText().trim();
 
         if (custName.isEmpty() || custPhone.isEmpty()) {
@@ -340,7 +371,7 @@ public class BillingPanel extends JPanel {
     }
 
     // ============================================================
-    //                       RECEIPT DIALOG
+    // RECEIPT DIALOG
     // ============================================================
 
     /**
@@ -391,7 +422,7 @@ public class BillingPanel extends JPanel {
     }
 
     // ============================================================
-    //                    UTILITY METHODS
+    // UTILITY METHODS
     // ============================================================
 
     /**
@@ -402,7 +433,7 @@ public class BillingPanel extends JPanel {
         double grandTotal = 0;
 
         for (InvoiceItem item : cartItems) {
-            cartModel.addRow(new Object[]{
+            cartModel.addRow(new Object[] {
                     item.getProductId(),
                     item.getProductName(),
                     String.format("%.2f", item.getSellingPrice()),
@@ -434,7 +465,8 @@ public class BillingPanel extends JPanel {
      * Truncates a string to the given max length with "..." if needed.
      */
     private String truncate(String text, int maxLen) {
-        if (text.length() <= maxLen) return text;
+        if (text.length() <= maxLen)
+            return text;
         return text.substring(0, maxLen - 3) + "...";
     }
 
