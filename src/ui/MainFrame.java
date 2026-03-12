@@ -66,17 +66,37 @@ public class MainFrame extends JFrame {
         invoiceHistoryPanel = new InvoiceHistoryPanel(invoiceManager);
         profitLossPanel     = new ProfitLossPanel(invoiceManager);
 
+        // Override UIManager defaults so tabs look correct on our dark theme.
+        // The system L&F normally uses dark text which is invisible on dark backgrounds.
+        UIManager.put("TabbedPane.selected",           ThemeConstants.BG_DARK);
+        UIManager.put("TabbedPane.background",         new Color(50, 52, 70));
+        UIManager.put("TabbedPane.foreground",         Color.WHITE);
+        UIManager.put("TabbedPane.highlight",          new Color(70, 73, 95));
+        UIManager.put("TabbedPane.light",              new Color(60, 62, 80));
+        UIManager.put("TabbedPane.shadow",             new Color(40, 42, 58));
+        UIManager.put("TabbedPane.darkShadow",         new Color(30, 30, 46));
+        UIManager.put("TabbedPane.contentAreaColor",   ThemeConstants.BG_DARK);
+        UIManager.put("TabbedPane.selectHighlight",    new Color(70, 73, 95));
+
         // Create the tabbed pane
         JTabbedPane tabbedPane = new JTabbedPane();
         tabbedPane.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        tabbedPane.setBackground(ThemeConstants.BG_PANEL);
-        tabbedPane.setForeground(ThemeConstants.TEXT_PRIMARY);
+        tabbedPane.setBackground(new Color(50, 52, 70));
+        tabbedPane.setForeground(Color.WHITE);
+        tabbedPane.setOpaque(true);
 
-        // Add tabs with descriptive titles
-        tabbedPane.addTab("  Product Inventory  ", productPanel);
-        tabbedPane.addTab("  Billing  ",           billingPanel);
-        tabbedPane.addTab("  Invoice History  ",   invoiceHistoryPanel);
-        tabbedPane.addTab("  Profit & Loss  ",     profitLossPanel);
+        // Add tabs (labels set below via custom tab components)
+        tabbedPane.addTab(null, productPanel);
+        tabbedPane.addTab(null, billingPanel);
+        tabbedPane.addTab(null, invoiceHistoryPanel);
+        tabbedPane.addTab(null, profitLossPanel);
+
+        // Use custom JLabel components for each tab so we have
+        // full control over text color regardless of the L&F.
+        tabbedPane.setTabComponentAt(0, createTabLabel("Product Inventory",  ThemeConstants.ACCENT_BLUE));
+        tabbedPane.setTabComponentAt(1, createTabLabel("Billing",            ThemeConstants.ACCENT_GREEN));
+        tabbedPane.setTabComponentAt(2, createTabLabel("Invoice History",    ThemeConstants.ACCENT_PURPLE));
+        tabbedPane.setTabComponentAt(3, createTabLabel("Profit & Loss",      ThemeConstants.ACCENT_ORANGE));
 
         // Refresh data when a tab is selected
         tabbedPane.addChangeListener(new ChangeListener() {
@@ -114,5 +134,22 @@ public class MainFrame extends JFrame {
         setLayout(new BorderLayout());
         add(titlePanel, BorderLayout.NORTH);
         add(tabbedPane, BorderLayout.CENTER);
+    }
+
+    /**
+     * Creates a custom JLabel for use as a tab component.
+     * This gives us full control over the text color,
+     * bypassing the system Look & Feel's default coloring.
+     *
+     * @param title tab display text
+     * @param color accent color for the tab label
+     * @return styled JLabel
+     */
+    private JLabel createTabLabel(String title, Color color) {
+        JLabel label = new JLabel("  " + title + "  ");
+        label.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        label.setForeground(color);
+        label.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        return label;
     }
 }

@@ -93,6 +93,11 @@ public class ThemeConstants {
         button.setForeground(Color.WHITE);
         button.setBackground(color.darker());
         button.setFocusPainted(false);
+        
+        // Fix for Windows System L&F overriding the button background color
+        button.setContentAreaFilled(false);
+        button.setOpaque(true);
+        
         button.setCursor(new Cursor(Cursor.HAND_CURSOR));
         button.setBorder(BorderFactory.createCompoundBorder(
                 new LineBorder(color.darker().darker(), 1, true),
